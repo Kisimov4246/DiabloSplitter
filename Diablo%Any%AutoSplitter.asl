@@ -2,13 +2,15 @@ state("DIABLO")
 {
     int levelnumber: 0x28647C;
     int startnumber: "DiabloUI.dll", 0x270C0;
-    int diablo: 0x251054;
+    // GOG Diablo marks the quest done when the final boss starts dying.
+    byte diabloQuest: 0x29BD8A;
     string20 menupointer: "Storm.dll", 0x3BF14, 0xDBC;
     string20 menupointer2: "Storm.dll", 0x3BF14, 0xFEC;
     int loadremover: "USER32.dll", 0xAAF40;
-    int butcher: "Diablo.exe", 0x24D754;
-    int leoric: "Diablo.exe", 0x25193C;
-    int lazarus: "Diablo.exe", 0x24D754;
+    // CheckQuestKill marks these quests done (3) for the corresponding bosses.
+    byte butcherQuest: 0x29BDA2;
+    byte leoricQuest: 0x29BE32;
+    byte lazarusQuest: 0x29BE7A;
 }
 
 onReset
@@ -85,17 +87,26 @@ reset
 
 split
 {
-    if (current.diablo == 0 && old.diablo != 0){
+    if (old.levelnumber == 16 && current.levelnumber == 16
+        && old.diabloQuest != 3 && current.diabloQuest == 3) {
         return true;
     }
-if (current.butcher == 0 && old.butcher > 0 && settings["Butcher"] == true){
-        return true;
-    }
-    if (current.leoric == 0 && old.leoric > 0 && settings["Leoric"] == true){
-        return true;
-    }
-    if (current.lazarus == 0 && old.lazarus > 0 && settings["Lazarus"] == true){
-        return true;
+    if (current.levelnumber > 0 && old.levelnumber == current.levelnumber) {
+        if (settings["Butcher"] && old.butcherQuest != 3 && current.butcherQuest == 3
+            && !vars.completedSplits.Contains("Butcher")) {
+            vars.completedSplits.Add("Butcher");
+            return true;
+        }
+        if (settings["Leoric"] && old.leoricQuest != 3 && current.leoricQuest == 3
+            && !vars.completedSplits.Contains("Leoric")) {
+            vars.completedSplits.Add("Leoric");
+            return true;
+        }
+        if (settings["Lazarus"] && old.lazarusQuest != 3 && current.lazarusQuest == 3
+            && !vars.completedSplits.Contains("Lazarus")) {
+            vars.completedSplits.Add("Lazarus");
+            return true;
+        }
     }
     if(current.levelnumber > old.levelnumber && settings[current.levelnumber.ToString()]&& !vars.completedSplits.Contains(current.levelnumber.ToString())){
         vars.completedSplits.Add(current.levelnumber.ToString());
